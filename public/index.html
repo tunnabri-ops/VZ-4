@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VZ-4 studio</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { padding: 20px 24px 4px; }
+  h1 { margin: 0; font-size: 24px; }
+  .sub { opacity: .65; margin: 4px 0 0; }
+  main { display: grid; grid-template-columns: minmax(300px, 420px) 1fr; gap: 20px; padding: 20px 24px 40px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+  select, input, textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 8px 10px;
+    border: 1px solid #8886; border-radius: 8px; background: transparent; color: inherit; }
+  textarea { min-height: 150px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  .row { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid #8886;
+    background: #2563eb; color: #fff; cursor: pointer; }
+  button.ghost { background: transparent; color: inherit; }
+  #preview { border: 1px solid #8884; border-radius: 14px; padding: 12px; min-height: 300px; }
+  #preview svg { width: 100%; height: auto; display: block; }
+  #msg { font-size: 13px; margin-top: 10px; min-height: 18px; }
+  .err { color: #dc2626; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VZ-4 studio</h1>
+  <p class="sub">Paste data, pick a chart, download the SVG. Everything renders locally.</p>
+</header>
+<main>
+  <section>
+    <label for="type">Chart type</label>
+    <select id="type"></select>
+    <label for="theme">Theme</label>
+    <select id="theme"></select>
+    <label for="title">Title</label>
+    <input id="title" value="Signups by channel">
+    <label for="data">Data — CSV (label,value) or JSON</label>
+    <textarea id="data">Organic,5200
+Social,3100
+Direct,2400
+Referral,1300</textarea>
+    <div class="row">
+      <button id="render">Render</button>
+      <button id="recommend" class="ghost">Recommend type</button>
+      <button id="download" class="ghost" disabled>Download SVG</button>
+    </div>
+    <p id="msg"></p>
+  </section>
+  <section id="preview" aria-live="polite"></section>
+</main>
+<script>
+var $ = function (id) { return document.getElementById(id); };
+var lastSvg = '';
+function parseData(text) {
+  text = text.trim();
+  if (text.startsWith('[') || text.startsWith('{')) return JSON.parse(text);
+  return text.split(/\r?\n/).filter(Boolean).map(function (row) {
+    var i = row.lastIndexOf(',');
+    return { label: row.slice(0, i).trim(), value: Number(row.slice(i + 1)) };
+  });
+}
+function spec() {
+  return { type: $('type').value, theme: $('theme').value, title: $('title').value, data: parseData($('data').value) };
+}
+function post(path, body) {
+  return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json(); });
+}
+function render() {
+  $('msg').textContent = ''; $('msg').className = '';
+  post('/api/render', spec()).then(function (r) {
+    if (r.error) throw new Error(r.error);
+    lastSvg = r.svg;
+    $('preview').innerHTML = r.svg;
+    $('download').disabled = false;
+  }).catch(function (e) { $('msg').textContent = e.message; $('msg').className = 'err'; });
+}
+fetch('/api/meta').then(function (r) { return r.json(); }).then(function (meta) {
+  meta.types.forEach(function (t) { $('type').add(new Option(t, t)); });
+  meta.themes.forEach(function (t) { $('theme').add(new Option(t, t)); });
+  $('type').value = 'bar';
+  render();
+});
+$('render').onclick = render;
+$('type').onchange = render;
+$('theme').onchange = render;
+$('recommend').onclick = function () {
+  post('/api/recommend', { data: parseData($('data').value) }).then(function (r) {
+    if (r.error) throw new Error(r.error);
+    $('type').value = r.type;
+    $('msg').textContent = 'Recommended: ' + r.type + ' — ' + r.reason;
+    render();
+  }).catch(function (e) { $('msg').textContent = e.message; $('msg').className = 'err'; });
+};
+$('download').onclick = function () {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([lastSvg], { type: 'image/svg+xml' }));
+  a.download = 'vz4-chart.svg';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>
