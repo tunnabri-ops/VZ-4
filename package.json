@@ -1,0 +1,27 @@
+{
+  "name": "vz-4",
+  "version": "1.0.0",
+  "description": "Data in, publication-ready SVG infographics out: 14 chart types, dashboards and slide decks for people and AI agents. Zero dependencies.",
+  "main": "src/vz4.js",
+  "bin": {
+    "vz4": "src/cli.js"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node src/cli.js serve",
+    "demo": "node src/cli.js demo"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "keywords": [
+    "charts",
+    "svg",
+    "infographic",
+    "dashboard",
+    "data-visualization",
+    "mcp",
+    "ai-agents"
+  ]
+}
