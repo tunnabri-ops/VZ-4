@@ -1,0 +1,92 @@
+{
+  "title": "Q4 review",
+  "theme": "light",
+  "slides": [
+    {
+      "title": "Growth",
+      "note": "Signups accelerated after the October launch.",
+      "chart": {
+        "type": "area",
+        "title": "Signups by month",
+        "data": [
+          {
+            "label": "Jul",
+            "value": 820
+          },
+          {
+            "label": "Aug",
+            "value": 910
+          },
+          {
+            "label": "Sep",
+            "value": 1040
+          },
+          {
+            "label": "Oct",
+            "value": 1480
+          },
+          {
+            "label": "Nov",
+            "value": 1710
+          },
+          {
+            "label": "Dec",
+            "value": 2030
+          }
+        ]
+      }
+    },
+    {
+      "title": "Where users come from",
+      "note": "Search is still the biggest channel.",
+      "chart": {
+        "type": "donut",
+        "title": "Traffic sources",
+        "data": [
+          {
+            "label": "Search",
+            "value": 5200
+          },
+          {
+            "label": "Social",
+            "value": 3100
+          },
+          {
+            "label": "Direct",
+            "value": 2400
+          },
+          {
+            "label": "Referral",
+            "value": 1300
+          }
+        ]
+      }
+    },
+    {
+      "title": "Conversion",
+      "note": "Email verification is the biggest drop-off.",
+      "chart": {
+        "type": "funnel",
+        "title": "Signup funnel",
+        "data": [
+          {
+            "label": "Visited",
+            "value": 12000
+          },
+          {
+            "label": "Started signup",
+            "value": 5400
+          },
+          {
+            "label": "Verified email",
+            "value": 3900
+          },
+          {
+            "label": "First project",
+            "value": 2100
+          }
+        ]
+      }
+    }
+  ]
+}
